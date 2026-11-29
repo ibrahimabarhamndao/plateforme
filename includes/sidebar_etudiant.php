@@ -16,12 +16,7 @@ $menu = [
 ];
 ?>
 <style>
-    /* ==========================================================
-       MENU LATÉRAL
-       - Téléphone (< 768px)  : menu caché, il s'ouvre avec le bouton ☰ du header
-       - Tablette / PC (>= 768px) : rail d'icônes (5rem) qui s'étire à 16rem
-         au survol et POUSSE le contenu (header et page se rétrécissent)
-       ========================================================== */
+
     #sidebar-wrap {
         position: relative;
         flex-shrink: 0;

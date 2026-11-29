@@ -2,12 +2,6 @@
 $pageActuelle = $pageActuelle ?? '';
 ?>
 <style>
-    /* ==========================================================
-       MENU LATÉRAL
-       - Téléphone (< 768px)  : menu caché, il s'ouvre avec le bouton ☰ du header
-       - Tablette / PC (>= 768px) : rail d'icônes (5rem) qui s'étire à 16rem
-         au survol et POUSSE le contenu (header et page se rétrécissent)
-       ========================================================== */
     #sidebar-wrap {
         position: relative;
         flex-shrink: 0;
@@ -104,11 +98,6 @@ $pageActuelle = $pageActuelle ?? '';
         body.h-screen, main.h-screen, #sidebar-wrap { height: 100dvh; }
     }
 
-    /* ==========================================================
-       TABLEAUX / CARTES
-       - Téléphone et tablette (< 1024px) : seule la vue "Cartes" est affichée
-       - Grands écrans (>= 1024px) : les deux vues restent disponibles
-       ========================================================== */
     @media (max-width: 1023.98px) {
         #view-table { display: none !important; }
         #view-cards { display: block !important; }

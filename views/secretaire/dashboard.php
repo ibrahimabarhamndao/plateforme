@@ -61,7 +61,7 @@ try {
     $derniersEtudiants = [];
 }
 
-// --- DONNÉES DE DÉMONSTRATION conformes à la maquette (si la base est vide ou indisponible) ---
+// --- DONNÉES DE DÉMONSTRATION  (si la base est vide ou indisponible) ---
 if (!$bdDisponible || ($totalFilieres == 0 && $totalClasses == 0 && $totalEtudiants == 0)) {
     $totalFilieres = 6; $totalNiveaux = 5; $totalClasses = 5; $totalEtudiants = 6;
     $totalGarcons = 3;  $totalFilles = 3;

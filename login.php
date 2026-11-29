@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = trim($_POST['password']);
 
     if (!empty($login) && !empty($password)) {
-        // Adaptation pour accepter les identifiants courts de votre maquette (secretaire / mdiallo)
+        // Adaptation pour accepter les identifiants courts  (secretaire / mdiallo)
         $search_email = $login;
         if ($login === 'secretaire') {
             $search_email = 'secretaire@plateforme.com';
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Validation du mot de passe (tolérance pour 1234, 123456 ou hash)
 // Vérification sécurisée du mot de passe.
 if ($user && password_verify($password, $user['password'])) {
-                $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_id'] = $user['id'];
             $_SESSION['nom'] = $user['nom'];
             $_SESSION['role'] = $user['role'];
 

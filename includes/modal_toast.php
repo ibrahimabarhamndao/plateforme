@@ -2,12 +2,11 @@
 <div id="toastContainer" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col space-y-3"></div>
 
 <script>
-// --- FONCTION TOAST FIDÈLE AU FIGMA ---
+// --- FONCTION TOAST ---
 function showToast(message, type = 'success') {
     const container = document.getElementById('toastContainer');
     const isSuccess = type === 'success';
     
-    // Couleurs selon le design Figma : vert émeraude pour succès, rouge pour suppression/erreur
     const bgColor = isSuccess ? 'bg-[#00B67A]' : 'bg-[#DC2626]'; 
     
     const toast = document.createElement('div');
