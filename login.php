@@ -10,13 +10,22 @@ if (isset($_GET['logout'])) {
 
 require_once 'config/db.php';
 
-$erreur = '';
+$erreur_login = '';
+$erreur_password = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $login = trim($_POST['email']);
     $password = trim($_POST['password']);
 
-    if (!empty($login) && !empty($password)) {
+    // Champs obligatoires
+    if (empty($login)) {
+        $erreur_login = "Ce champ est obligatoire.";
+    }
+    if (empty($password)) {
+        $erreur_password = "Ce champ est obligatoire.";
+    }
+
+    if (empty($erreur_login) && empty($erreur_password)) {
         // Adaptation pour accepter les identifiants courts  (secretaire / mdiallo)
         $search_email = $login;
         if ($login === 'secretaire') {
@@ -29,9 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute([$search_email, "%$login%"]);
         $user = $stmt->fetch();
 
-        // Validation du mot de passe (tolérance pour 1234, 123456 ou hash)
-// Vérification sécurisée du mot de passe.
-if ($user && password_verify($password, $user['password'])) {
+        // Vérification sécurisée du mot de passe.
+        if ($user && password_verify($password, $user['password'])) {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['nom'] = $user['nom'];
             $_SESSION['role'] = $user['role'];
@@ -44,10 +52,12 @@ if ($user && password_verify($password, $user['password'])) {
                 exit();
             }
         } else {
-            $erreur = "Identifiant ou mot de passe incorrect.";
+            if (!$user) {
+                $erreur_login = "Identifiant invalide.";
+            } else {
+                $erreur_password = "Mot de passe invalide.";
+            }
         }
-    } else {
-        $erreur = "Veuillez remplir tous les champs.";
     }
 }
 ?>
@@ -59,6 +69,16 @@ if ($user && password_verify($password, $user['password'])) {
     <title>Connexion - ESP 221</title>
     <link rel="stylesheet" href="assets/css/style.css">
     <style>
+        /* Messages d'erreur sous les champs */
+        .field-error {
+            color: #e63946;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+        .input-error {
+            border-color: #e63946 !important;
+        }
+
         /* Mobile : seule la partie droite (formulaire) s'affiche, l'icône est en haut */
         .mobile-logo { display: none; }
 
@@ -134,19 +154,23 @@ if ($user && password_verify($password, $user['password'])) {
                 <p>Accédez à votre espace personnel</p>
             </div>
 
-            <?php if (!empty($erreur)): ?>
-                <div class="alert-error"><?php echo $erreur; ?></div>
-            <?php endif; ?>
-
             <form action="login.php" method="POST">
                 <div class="form-group">
                     <label for="email">IDENTIFIANT / LOGIN</label>
-                    <input type="text" id="email" name="email"  placeholder="secretaire" autocomplete="off">
+                    <input type="text" id="email" name="email" placeholder="secretaire" autocomplete="off"
+                           class="<?php echo !empty($erreur_login) ? 'input-error' : ''; ?>">
+                    <?php if (!empty($erreur_login)): ?>
+                        <div class="field-error"><?php echo $erreur_login; ?></div>
+                    <?php endif; ?>
                 </div>
 
                 <div class="form-group">
                     <label for="password">MOT DE PASSE</label>
-                    <input type="password" id="password" name="password"  placeholder="........" autocomplete="new-password">
+                    <input type="password" id="password" name="password" placeholder="........" autocomplete="new-password"
+                           class="<?php echo !empty($erreur_password) ? 'input-error' : ''; ?>">
+                    <?php if (!empty($erreur_password)): ?>
+                        <div class="field-error"><?php echo $erreur_password; ?></div>
+                    <?php endif; ?>
                 </div>
 
                 <button type="submit" class="btn-submit">Se connecter &rarr;</button>
