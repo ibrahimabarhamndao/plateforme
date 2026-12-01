@@ -50,11 +50,20 @@ try {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Espace Étudiant — Mes Notes</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Sur grand écran (lg+), le bouton "Cartes" remplace le tableau par la grille de cartes.
+           Sur mobile/tablette, les cartes restent affichées en permanence. */
+        @media (min-width: 1024px) {
+            body[data-view="cards"] #view-table { display: none; }
+            body[data-view="cards"] #view-cards { display: grid; }
+        }
+    </style>
 </head>
-<body class="bg-gray-50 flex h-screen overflow-hidden font-sans">
+<body class="bg-gray-50 flex h-screen overflow-hidden font-sans" data-view="table">
 
     <!-- SIDEBAR ÉTUDIANT -->
  <?php include '../../includes/sidebar_etudiant.php'; ?>
@@ -99,7 +108,7 @@ try {
                 <!-- Carte 2 : Total matières -->
                 <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
                     <div class="text-3xl font-extrabold text-gray-900"><?= $stats['total_matieres'] ?></div>
-                    <div class="text-xs font-medium text-gray-400 uppercase tracking-wider mt-2">Moyenne / 20</div>
+                    <div class="text-xs font-medium text-gray-400 uppercase tracking-wider mt-2">Matières</div>
                 </div>
 
                 <!-- Carte 3 : Meilleure note -->
@@ -112,20 +121,21 @@ try {
             <!-- Conteneur Tableau des Notes -->
             <div class="bg-white rounded-2xl border border-gray-200/80 p-6 shadow-2xs space-y-6">
                 
+                <!-- Boutons de mode d'affichage -->
                 <div class="hidden lg:flex justify-end">
                     <div class="bg-gray-50 border border-gray-200 rounded-lg p-1 flex text-xs font-medium">
-                        <button class="px-3 py-1.5 bg-red-50 text-red-600 rounded-md shadow-2xs flex items-center space-x-1.5">
+                        <button id="btn-table" type="button" onclick="setView('table')" class="px-3 py-1.5 bg-red-50 text-red-600 rounded-md shadow-2xs flex items-center space-x-1.5 transition cursor-pointer">
                             <i class="fa-solid fa-table"></i>
                             <span>Tableau</span>
                         </button>
-                        <button class="px-3 py-1.5 text-gray-500 hover:text-gray-800 rounded-md flex items-center space-x-1.5 transition">
+                        <button id="btn-cards" type="button" onclick="setView('cards')" class="px-3 py-1.5 text-gray-500 hover:text-gray-800 rounded-md flex items-center space-x-1.5 transition cursor-pointer">
                             <i class="fa-solid fa-border-all"></i>
                             <span>Cartes</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Vue cartes (téléphone et tablette) -->
+                <!-- Vue cartes (téléphone et tablette, ou bouton "Cartes" sur grand écran) -->
                 <?php
                 $cartesNotes = [];
                 if (count($notes) > 0) {
@@ -149,7 +159,7 @@ try {
                     ];
                 }
                 ?>
-                <div class="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div id="view-cards" class="lg:hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <?php foreach ($cartesNotes as $cn): ?>
                         <div class="border border-gray-100 rounded-xl p-4 shadow-sm">
                             <div class="flex items-start justify-between gap-3">
@@ -167,7 +177,8 @@ try {
                     <?php endforeach; ?>
                 </div>
 
-                <div class="hidden lg:block overflow-x-auto">
+                <!-- Vue tableau -->
+                <div id="view-table" class="hidden lg:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="text-gray-400 text-[11px] uppercase tracking-wider border-b border-gray-100">
@@ -204,7 +215,7 @@ try {
                                 <!-- Données de démonstration fidèles à la maquette -->
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="py-4 px-4 font-bold text-gray-900">Algorithmique</td>
-                                    <td class="py-4 px-4 text-gray-500">Dr. Diallo</td>
+                                    <td class="py-4 px-4 text-gray-500">Dr. Pouye</td>
                                     <td class="py-4 px-4 text-gray-600 font-medium">3</td>
                                     <td class="py-4 px-4 font-extrabold text-gray-900">14.5</td>
                                     <td class="py-4 px-4"><span class="bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md font-medium text-[11px]">Bien</span></td>
@@ -218,28 +229,28 @@ try {
                                 </tr>
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="py-4 px-4 font-bold text-gray-900">Réseaux informatiques</td>
-                                    <td class="py-4 px-4 text-gray-500">Dr. Diallo</td>
+                                    <td class="py-4 px-4 text-gray-500">Dr. Ndiaye</td>
                                     <td class="py-4 px-4 text-gray-600 font-medium">2</td>
                                     <td class="py-4 px-4 font-extrabold text-gray-900">13.0</td>
                                     <td class="py-4 px-4"><span class="bg-amber-50 text-amber-600 px-2.5 py-1 rounded-md font-medium text-[11px]">Assez bien</span></td>
                                 </tr>
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="py-4 px-4 font-bold text-gray-900">Mathématiques</td>
-                                    <td class="py-4 px-4 text-gray-500">Dr. Diallo</td>
+                                    <td class="py-4 px-4 text-gray-500">Dr. Fall</td>
                                     <td class="py-4 px-4 text-gray-600 font-medium">2</td>
                                     <td class="py-4 px-4 font-extrabold text-gray-900">11.5</td>
                                     <td class="py-4 px-4"><span class="bg-gray-100 text-gray-500 px-2.5 py-1 rounded-md font-medium text-[11px]">Passable</span></td>
                                 </tr>
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="py-4 px-4 font-bold text-gray-900">Programmation Web</td>
-                                    <td class="py-4 px-4 text-gray-500">Dr. Diallo</td>
+                                    <td class="py-4 px-4 text-gray-500">Dr. Diouf</td>
                                     <td class="py-4 px-4 text-gray-600 font-medium">1</td>
                                     <td class="py-4 px-4 font-extrabold text-gray-900">17.5</td>
                                     <td class="py-4 px-4"><span class="bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-md font-medium text-[11px]">Très bien</span></td>
                                 </tr>
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="py-4 px-4 font-bold text-gray-900">Anglais Technique</td>
-                                    <td class="py-4 px-4 text-gray-500">Dr. Diallo</td>
+                                    <td class="py-4 px-4 text-gray-500">Dr. Gueye</td>
                                     <td class="py-4 px-4 text-gray-600 font-medium">3</td>
                                     <td class="py-4 px-4 font-extrabold text-gray-900">15.0</td>
                                     <td class="py-4 px-4"><span class="bg-blue-50 text-blue-600 px-2.5 py-1 rounded-md font-medium text-[11px]">Bien</span></td>
@@ -253,6 +264,33 @@ try {
 
         </div>
     </main>
+
+    <script>
+        // Bascule entre la vue Tableau et la vue Cartes (boutons visibles sur grand écran)
+        function setView(mode) {
+            const isTable = mode === 'table';
+            document.body.dataset.view = mode;
+
+            const active = ['bg-red-50', 'text-red-600', 'shadow-2xs'];
+            const inactive = ['text-gray-500', 'hover:text-gray-800'];
+            const btnTable = document.getElementById('btn-table');
+            const btnCards = document.getElementById('btn-cards');
+
+            [[btnTable, isTable], [btnCards, !isTable]].forEach(([btn, on]) => {
+                active.forEach(c => btn.classList.toggle(c, on));
+                inactive.forEach(c => btn.classList.toggle(c, !on));
+            });
+
+            try { localStorage.setItem('notes_view', mode); } catch (e) {}
+        }
+
+        // Restaure le dernier mode choisi
+        document.addEventListener('DOMContentLoaded', () => {
+            let saved = null;
+            try { saved = localStorage.getItem('notes_view'); } catch (e) {}
+            if (saved === 'cards') setView('cards');
+        });
+    </script>
 
 </body>
 </html>

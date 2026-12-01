@@ -17,7 +17,7 @@ $debut = ($pageActuelleNum - 1) * $limiteParPage;
 // Traitement de l'ajout ou de la modification d'un document
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $actionPost = $_POST['action'];
-    $id = $_POST['id'] ?? null;
+    $id = isset($_POST['id']) && $_POST['id'] !== '' ? (int)$_POST['id'] : null;
     
     $nom_document = trim($_POST['nom_document'] ?? '');
     $type_fichier = trim($_POST['type_fichier'] ?? '');
@@ -36,6 +36,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     }
     if (empty($categorie)) {
         $erreurs['categorie'] = "Veuillez sélectionner une catégorie.";
+    }
+
+    // Validation du fichier uploadé (extension + taille) AVANT l'enregistrement
+    $extAutorisees = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+    $tailleMax = 10 * 1024 * 1024; // 10 Mo
+    if (isset($_FILES['fichier']) && $_FILES['fichier']['error'] === UPLOAD_ERR_OK) {
+        $extFichier = strtolower(pathinfo($_FILES['fichier']['name'], PATHINFO_EXTENSION));
+        if (!in_array($extFichier, $extAutorisees, true)) {
+            $erreurs['fichier'] = "Format non autorisé (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX).";
+        } elseif ($_FILES['fichier']['size'] > $tailleMax) {
+            $erreurs['fichier'] = "Fichier trop volumineux (10 Mo maximum).";
+        }
     }
 
     if (empty($erreurs)) {
@@ -68,12 +80,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     mkdir($uploadFileDir, 0755, true);
                 }
 
-                $dest_path = $uploadFileDir . time() . '_' . $fileName;
-                if(move_uploaded_file($fileTmpPath, $dest_path)) {
+                // Nom de fichier nettoyé (caractères spéciaux remplacés)
+                $nomNettoye = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($fileName));
+                $dest_path = $uploadFileDir . time() . '_' . $nomNettoye;
+                if (move_uploaded_file($fileTmpPath, $dest_path)) {
                     $cheminFichierDestination = $dest_path;
                 }
             } else {
-                $taille_saisie = !empty($taille_saisie) ? $taille_saisie : '500 Ko';
+                if (empty($taille_saisie)) {
+                    if ($actionPost === 'modifier_document' && !empty($id)) {
+                        // En modification : on garde l'ancienne taille
+                        $stmtOld = $pdo->prepare("SELECT taille FROM documents WHERE id = ?");
+                        $stmtOld->execute([$id]);
+                        $ancienne = $stmtOld->fetchColumn();
+                        $taille_saisie = $ancienne ?: '500 Ko';
+                    } else {
+                        $taille_saisie = '500 Ko';
+                    }
+                }
             }
 
             if ($actionPost === 'ajouter_document') {
@@ -158,13 +182,18 @@ $debutAffichage = $totalTotal > 0 ? $debut + 1 : 0;
 $finAffichage = min($debut + $limiteParPage, $totalTotal);
 
 function fmtDate($d) {
-    if (empty($d)) return '-';
+    if (empty($d) || strpos($d, '0000-00-00') === 0) return '-';
     if (preg_match('/^\d{4}-\d{2}-\d{2}/', $d)) return date('d/m/Y', strtotime($d));
     return $d;
 }
 
 function classeType($type) {
     return (strtoupper($type) === 'PDF') ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600';
+}
+
+// Encode une valeur PHP en littéral JS sûr à l'intérieur d'un attribut HTML entre apostrophes
+function jsArg($valeur) {
+    return json_encode($valeur, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 }
 ?>
 <!DOCTYPE html>
@@ -256,7 +285,7 @@ function classeType($type) {
                                         <?php else: ?>
                                             <button class="text-slate-300 cursor-not-allowed" title="Aucun fichier"><i class="fa-solid fa-download"></i></button>
                                         <?php endif; ?>
-                                        <button type="button" onclick="openDeleteModalAsync(<?= $d['id'] ?>, '<?= htmlspecialchars($d['nom_document'], ENT_QUOTES) ?>', this.closest('tr'), 'supprimer_document')" class="text-slate-500 hover:text-red-600 transition cursor-pointer" title="Supprimer"><i class="fa-regular fa-trash-can"></i></button>
+                                        <button type="button" onclick='openDeleteModalAsync(<?= (int)$d['id'] ?>, <?= jsArg($d['nom_document']) ?>, this.closest("tr"), "supprimer_document")' class="text-slate-500 hover:text-red-600 transition cursor-pointer" title="Supprimer"><i class="fa-regular fa-trash-can"></i></button>
                                     <?php else: ?>
                                         <span class="text-xs text-gray-400">Défaut</span>
                                     <?php endif; ?>
@@ -284,7 +313,7 @@ function classeType($type) {
                                         <?php else: ?>
                                             <span class="text-slate-300"><i class="fa-solid fa-download text-xs"></i></span>
                                         <?php endif; ?>
-                                        <button type="button" onclick="openDeleteModalAsync(<?= $d['id'] ?>, '<?= htmlspecialchars($d['nom_document'], ENT_QUOTES) ?>', this.closest('div.bg-white'), 'supprimer_document')" class="hover:text-red-600 transition cursor-pointer" title="Supprimer"><i class="fa-regular fa-trash-can text-xs"></i></button>
+                                        <button type="button" onclick='openDeleteModalAsync(<?= (int)$d['id'] ?>, <?= jsArg($d['nom_document']) ?>, this.closest("div.bg-white"), "supprimer_document")' class="hover:text-red-600 transition cursor-pointer" title="Supprimer"><i class="fa-regular fa-trash-can text-xs"></i></button>
                                     <?php else: ?>
                                         <span class="text-xs text-gray-400">Défaut</span>
                                     <?php endif; ?>
@@ -317,7 +346,7 @@ function classeType($type) {
                 <div class="flex flex-wrap gap-3 justify-between items-center px-4 sm:px-6 py-4 border-t border-gray-100 text-xs text-slate-500">
                     <span><?= $debutAffichage ?>–<?= $finAffichage ?> sur <?= $totalTotal ?></span>
                     
-                    <?php if ($totalTotal > 5): ?>
+                    <?php if ($totalTotal > $limiteParPage): ?>
                     <div class="flex items-center space-x-3">
                         <span>Page <?= $pageActuelleNum ?> sur <?= $totalPages ?></span>
                         <div class="flex space-x-1">
@@ -391,7 +420,7 @@ function classeType($type) {
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Fichier</label>
-                    <div class="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center cursor-pointer hover:border-red-500 transition relative bg-gray-50/50">
+                    <div class="border-2 border-dashed <?= isset($erreurs['fichier']) ? 'border-red-500' : 'border-gray-200' ?> rounded-xl p-6 text-center cursor-pointer hover:border-red-500 transition relative bg-gray-50/50">
                         <input type="file" name="fichier" class="absolute inset-0 opacity-0 cursor-pointer" onchange="updateFileName(this)">
                         <div id="file-label" class="flex flex-col items-center space-y-2 text-gray-400 text-xs">
                             <i class="fa-solid fa-download text-xl text-gray-500 mb-1"></i>
@@ -399,16 +428,19 @@ function classeType($type) {
                             <span class="text-gray-400 text-[11px]">PDF, DOCX, XLSX - Max 10 Mo</span>
                         </div>
                     </div>
+                    <?php if (isset($erreurs['fichier'])): ?>
+                        <p class="text-xs text-red-600 mt-1"><?= htmlspecialchars($erreurs['fichier']) ?></p>
+                    <?php endif; ?>
                 </div>
 
                 <div class="pt-4 flex items-center justify-between space-x-3 border-t border-gray-100">
-    <button type="button" onclick="toggleDrawer(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition">
-        Annuler
-    </button>
-    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm">
-        <?= $modeEdition ? 'Modifier la filière' : 'Ajouter la filière' ?>
-    </button>
-</div>
+                    <button type="button" onclick="toggleDrawer(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition">
+                        Annuler
+                    </button>
+                    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm">
+                        <?= (($old['action'] ?? '') === 'modifier_document') ? 'Modifier' : 'Ajouter le document' ?>
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -433,6 +465,10 @@ function classeType($type) {
     <div id="toastContainer" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col space-y-3"></div>
 
     <script>
+        const FILE_LABEL_INITIAL = `<i class="fa-solid fa-download text-xl text-gray-500 mb-1"></i>
+                            <span class="font-medium text-gray-700">Cliquez pour sélectionner un fichier</span>
+                            <span class="text-gray-400 text-[11px]">PDF, DOCX, XLSX - Max 10 Mo</span>`;
+
         function showToast(message, type = 'success', onUndo = null) {
             const container = document.getElementById('toastContainer');
             const isSuccess = type === 'success';
@@ -577,7 +613,16 @@ function classeType($type) {
             document.getElementById('form-action').value = "ajouter_document";
             document.getElementById('document_id').value = "";
             document.getElementById('submit-btn').textContent = "Ajouter le document";
-            document.getElementById('documentForm').reset();
+
+            // Vidage manuel (reset() restaurerait les valeurs rechargées par PHP après une erreur)
+            document.getElementById('nom_document').value = '';
+            document.getElementById('type_fichier').value = 'PDF';
+            document.getElementById('categorie').value = '';
+            document.getElementById('taille').value = '';
+            const fileInput = document.querySelector('#documentForm input[type=file]');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('file-label').innerHTML = FILE_LABEL_INITIAL;
+
             toggleDrawer(true);
         }
 
@@ -591,6 +636,10 @@ function classeType($type) {
             document.getElementById('type_fichier').value = doc.type_fichier || 'PDF';
             document.getElementById('categorie').value = doc.categorie || 'Administratif';
             document.getElementById('taille').value = doc.taille || '';
+
+            const fileInput = document.querySelector('#documentForm input[type=file]');
+            if (fileInput) fileInput.value = '';
+            document.getElementById('file-label').innerHTML = FILE_LABEL_INITIAL;
 
             toggleDrawer(true);
         }
@@ -626,6 +675,9 @@ function classeType($type) {
         // Si des erreurs de validation existent, réouvrir automatiquement le tiroir au chargement
         <?php if (!empty($erreurs) && !isset($erreurs['general'])): ?>
             document.addEventListener('DOMContentLoaded', () => {
+                <?php if (($old['action'] ?? '') === 'modifier_document'): ?>
+                    document.getElementById('drawer-title').textContent = "Modifier le document";
+                <?php endif; ?>
                 toggleDrawer(true);
             });
         <?php endif; ?>
