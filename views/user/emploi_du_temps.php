@@ -91,7 +91,6 @@ try {
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
                     <div class="flex items-center space-x-3">
                         <h2 class="text-lg font-bold text-gray-900"><?= htmlspecialchars($classeInfo['nom_classe']) ?></h2>
-                        <span class="text-xs text-gray-400 font-medium"><?= htmlspecialchars($classeInfo['nom_niveau']) ?></span>
                     </div>
                     <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-lg">
                         <?= htmlspecialchars($classeInfo['semaine']) ?>
