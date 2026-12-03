@@ -755,14 +755,15 @@ if (count($creneaux) === 0) {
                     <p id="err-details" class="mt-1 text-xs text-red-600 <?= $erreurs['details'] === '' ? 'hidden' : '' ?>"><?= h($erreurs['details']) ?></p>
                 </div>
 
-               <div class="pt-4 flex items-center justify-between space-x-3 border-t border-gray-100">
-    <button type="button" onclick="toggleDrawer(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition">
-        Annuler
-    </button>
-    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm">
-        <?= $modeEdition ? 'Modifier la filière' : 'Ajouter la filière' ?>
-    </button>
-</div>
+                <!-- Boutons -->
+                <div class="pt-4 flex items-center justify-between space-x-3 border-t border-gray-100">
+                    <button type="button" onclick="toggleModal(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer">
+                        Annuler
+                    </button>
+                    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm cursor-pointer">
+                        <?= $modeEdition ? 'Modifier' : 'Enregistrer' ?>
+                    </button>
+                </div>
 
             </form>
 

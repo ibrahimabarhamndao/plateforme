@@ -341,7 +341,7 @@ $finAffichage = min($debut + $limiteParPage, $totalTotal);
             
             <div class="flex justify-between items-center border-b border-gray-100 pb-3">
                 <h3 id="modal-title" class="font-bold text-base text-gray-800"><?= $modeEdition ? 'Modifier le niveau' : 'Ajouter un niveau' ?></h3>
-                <button onclick="toggleModal(false)" class="text-gray-400 hover:text-gray-600 text-xl font-bold cursor-pointer">&times;</button>
+                <button type="button" onclick="toggleModal(false)" class="text-gray-400 hover:text-gray-600 text-xl font-bold cursor-pointer">&times;</button>
             </div>
 
             <form id="niveauForm" action="niveaux.php" method="POST" class="space-y-4" novalidate>
@@ -381,14 +381,16 @@ $finAffichage = min($debut + $limiteParPage, $totalTotal);
                     <input type="text" id="libelle" name="libelle" value="<?= h($ancien['libelle']) ?>" placeholder="ex: Licence 1ère année" class="<?= classesChamp($erreurs['libelle']) ?>">
                     <p id="err-libelle" class="mt-1 text-xs text-red-600 <?= $erreurs['libelle'] === '' ? 'hidden' : '' ?>"><?= h($erreurs['libelle']) ?></p>
                 </div>
-<div class="pt-4 flex items-center justify-between space-x-3 border-t border-gray-100">
-    <button type="button" onclick="toggleDrawer(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition">
-        Annuler
-    </button>
-    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm">
-        <?= $modeEdition ? 'Modifier la filière' : 'Ajouter la filière' ?>
-    </button>
-</div>
+
+                <!-- Boutons -->
+                <div class="pt-4 flex items-center justify-between space-x-3 border-t border-gray-100">
+                    <button type="button" onclick="toggleModal(false)" class="w-full px-4 py-2.5 bg-white text-gray-800 border border-gray-200 text-sm font-semibold rounded-xl hover:bg-gray-50 transition cursor-pointer">
+                        Annuler
+                    </button>
+                    <button type="submit" id="submit-btn" class="w-full px-4 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition shadow-sm cursor-pointer">
+                        <?= $modeEdition ? 'Modifier' : 'Enregistrer' ?>
+                    </button>
+                </div>
             </form>
         </div>
     </div>
